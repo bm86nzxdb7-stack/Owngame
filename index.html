@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Своя игра — Части речи</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #1a1a2e;
+            color: #ffffff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: #e94560;
+            text-align: center;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Табло команд */
+        .scoreboard {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 30px;
+            background: #16213e;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        .team {
+            text-align: center;
+            padding: 10px 20px;
+            border-radius: 5px;
+            background: #0f3460;
+            min-width: 150px;
+        }
+
+        .team h2 {
+            margin: 0 0 10px 0;
+            font-size: 1.2rem;
+        }
+
+        .score {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #e94560;
+        }
+
+        .score-controls button {
+            background: #e94560;
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            margin: 5px;
+            cursor: pointer;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        .score-controls button:hover {
+            background: #ff6b81;
+        }
+
+        /* Игровое поле */
+        .game-board {
+            display: grid;
+            grid-template-columns: 200px repeat(3, 1fr);
+            gap: 15px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .category-title {
+            background-color: #0f3460;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            text-align: center;
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px solid #16213e;
+        }
+
+        .cell {
+            background-color: #16213e;
+            color: #f1c40f;
+            font-size: 1.8rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            height: 100px;
+            border-radius: 8px;
+            border: 2px solid #0f3460;
+            transition: all 0.3s ease;
+        }
+
+        .cell:hover {
+            background-color: #0f3460;
+            transform: scale(1.03);
+        }
+
+        .cell.disabled {
+            background-color: #333333;
+            color: #777777;
+            cursor: not-allowed;
+            border-color: #222222;
+            transform: none;
+        }
+
+        /* Модальное окно */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: #16213e;
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 5px 25px rgba(233, 69, 96, 0.3);
+            border: 2px solid #e94560;
+            position: relative;
+        }
+
+        .question-text {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option-btn {
+            background-color: #0f3460;
+            color: white;
+            border: 2px solid #16213e;
+            padding: 15px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-align: left;
+        }
+
+        .option-btn:hover {
+            background-color: #1a1a2e;
+            border-color: #e94560;
+        }
+
+        .option-btn.correct {
+            background-color: #2ecc71 !important;
+            border-color: #27ae60;
+        }
+
+        .option-btn.wrong {
+            background-color: #e74c3c !important;
+            border-color: #c0392b;
+        }
+
+        .close-btn {
+            background-color: #e94560;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .close-btn:hover {
+            background-color: #ff6b81;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Своя игра: Части речи</h1>
+
+    <div class="scoreboard">
+        <div class="team" id="team1">
+            <h2>Команда 1</h2>
+            <div class="score" id="score1">0</div>
+            <div class="score-controls">
+                <button onclick="changeScore(1, 100)">+100</button>
+                <button onclick="changeScore(1, -100)">-100</button>
+            </div>
+        </div>
+        <div class="team" id="team2">
+            <h2>Команда 2</h2>
+            <div class="score" id="score2">0</div>
+            <div class="score-controls">
+                <button onclick="changeScore(2, 100)">+100</button>
+                <button onclick="changeScore(2, -100)">-100</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-board" id="board"></div>
+
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="question-text" id="questionText">Текст вопроса</div>
+            <div class="options" id="optionsContainer"></div>
+            <button class="close-btn" id="closeBtn" onclick="closeModal()">Закрыть вопрос</button>
+        </div>
+    </div>
+
+    <script>
+        // Данные игры
+        const gameData = [
+            {
+                category: "Имя существительное",
+                questions: [
+                    { points: 100, text: "Что обозначает имя существительное?", options: ["а) действие", "б) предмет", "в) признак предмета"], correct: 1 },
+                    { points: 200, text: "На какой вопрос отвечает существительное?", options: ["а) Что делать?", "б) Какой?", "в) Кто? Что?"], correct: 2 },
+                    { points: 300, text: "Найди существительное:", options: ["а) красивый", "б) бегать", "в) книга"], correct: 2 }
+                ]
+            },
+            {
+                category: "Имя прилагательное",
+                questions: [
+                    { points: 100, text: "Что обозначает имя прилагательное?", options: ["а) предмет", "б) признак предмета", "в) действие"], correct: 1 },
+                    { points: 200, text: "На какой вопрос отвечает прилагательное?", options: ["а) Какой? Какая?", "б) Кто? Что?", "в) Что делать?"], correct: 0 },
+                    { points: 300, text: "Найди прилагательное:", options: ["а) зелёный", "б) лес", "в) прыгать"], correct: 0 }
+                ]
+            },
+            {
+                category: "Глагол",
+                questions: [
+                    { points: 100, text: "Что обозначает глагол?", options: ["а) предмет", "б) действие", "в) признак предмета"], correct: 1 },
+                    { points: 200, text: "На какой вопрос отвечает глагол?", options: ["а) Какой?", "б) Кто? Что?", "в) Что делать? Что сделать?"], correct: 2 },
+                    { points: 300, text: "Найди глагол:", options: ["а) весёлый", "б) рисовать", "в) тетрадь"], correct: 1 }
+                ]
+            },
+            {
+                category: "Наречие",
+                questions: [
+                    { points: 100, text: "Что обозначает наречие?", options: ["а) признак действия", "б) предмет", "в) действие"], correct: 0 },
+                    { points: 200, text: "На какой вопрос отвечает наречие?", options: ["а) Кто? Что?", "б) Как? Где? Когда?", "в) Какой?"], correct: 1 },
+                    { points: 300, text: "Найди наречие:", options: ["а) быстро", "б) высокий", "в) читать"], correct: 0 }
+                ]
+            }
+        ];
+
+        let scores = { 1: 0, 2: 0 };
+        let currentCell = null;
+
+        // Генерация игрового поля
+        const board = document.getElementById('board');
+        
+        gameData.forEach((catData, catIndex) => {
+            // Название категории
+            const catTitle = document.createElement('div');
+            catTitle.className = 'category-title';
+            catTitle.innerText = catData.category;
+            board.appendChild(catTitle);
+
+            // Ячейки с очками
+            catData.questions.forEach((qData, qIndex) => {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.innerText = qData.points;
+                cell.onclick = () => openQuestion(catIndex, qIndex, cell);
+                board.appendChild(cell);
+            });
+        });
+
+        // Изменение счета вручную (кнопками под командами)
+        function changeScore(team, amount) {
+            scores[team] += amount;
+            document.getElementById(`score${team}`).innerText = scores[team];
+        }
+
+        // Открытие вопроса
+        function openQuestion(catIndex, qIndex, cellElement) {
+            if (cellElement.classList.contains('disabled')) return;
+            
+            currentCell = cellElement;
+            const question = gameData[catIndex].questions[qIndex];
+            
+            document.getElementById('questionText').innerText = question.text;
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+            document.getElementById('closeBtn').style.display = 'none';
+
+            question.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = option;
+                btn.onclick = () => checkAnswer(btn, index, question.correct);
+                container.appendChild(btn);
+            });
+
+            document.getElementById('modal').style.display = 'flex';
+        }
+
+        // Проверка ответа при клике
+        function checkAnswer(selectedBtn, selectedIndex, correctIndex) {
+            const buttons = document.querySelectorAll('.option-btn');
+            
+            // Отключаем все кнопки после клика, чтобы нельзя было нажать дважды
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (selectedIndex === correctIndex) {
+                selectedBtn.classList.add('correct');
+            } else {
+                selectedBtn.classList.add('wrong');
+                // Подсвечиваем правильный
+                buttons[correctIndex].classList.add('correct');
+            }
+
+            // Показываем кнопку закрытия
+            document.getElementById('closeBtn').style.display = 'inline-block';
+        }
+
+        // Закрытие модального окна и деактивация ячейки
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+            if (currentCell) {
+                currentCell.classList.add('disabled');
+                currentCell.onclick = null;
+                currentCell.innerText = 'X';
+            }
+        }
+    </script>
+</body>
+</html>
